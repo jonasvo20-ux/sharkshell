@@ -98,6 +98,9 @@ hl.config({
         vrr = 2,
         animate_manual_resizes = false,
         animate_mouse_windowdragging = false,
+        -- apps open on the workspace you're on now. Otherwise everything launched from the
+        -- dock (started on workspace 1 at login) jumped to workspace 1 the first time.
+        initial_workspace_tracking = 0,
         allow_session_lock_restore = true,  -- if the lock screen crashes, a new one can take over (no red screen of death)
         on_focus_under_fullscreen = 1,   -- focusing a window behind a maximized one maximizes it instead
     },

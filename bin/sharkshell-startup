@@ -28,6 +28,13 @@ unmax() { hyprctl dispatch "hl.dsp.window.fullscreen_state({ internal = 0, clien
 # wait until the bar/dock are up so the work area is final
 for _ in $(seq 50); do hyprctl layers -j 2>/dev/null | grep -q quickshell-dock && break; sleep 0.1; done
 
+# Dwindle puts a new window on the side of the split where the mouse is, so a mouse on
+# the left half put the small terminals on the left. Force right/bottom while we build
+# the layout, and always set it back afterwards.
+split() { hyprctl eval "hl.config({ dwindle = { force_split = $1 } })" >/dev/null; }
+split 2
+trap 'split 0' EXIT
+
 hyprctl dispatch "hl.dsp.focus({ workspace = $WS })" >/dev/null
 
 # 1. main shell (fastfetch gets its own window)
