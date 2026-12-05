@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Hyprland
+import Quickshell.Io
 
 // Always-visible dock (windows tile above it). Pinned apps + running ones.
 PanelWindow {
@@ -10,8 +11,33 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    // edit this list to change pinned apps (desktop file ids)
-    readonly property var pinned: ["zen-browser", "org.gnome.Nautilus", "kitty", "com.microsoft.VSCode", "code", "discord", "libreoffice-startcenter"]
+    // Pinned apps (desktop file ids). Right-click an app to pin/unpin it; the list is saved in
+    // ~/.local/share/sharkshell/pinned.json. Until that file exists, these defaults are used.
+    readonly property var defaultPinned: ["zen-browser", "org.gnome.Nautilus", "kitty", "com.microsoft.VSCode", "code", "discord", "libreoffice-startcenter"]
+    property var pinned: defaultPinned
+    readonly property string pinFile: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/sharkshell/pinned.json"
+
+    FileView {
+        id: pinStore
+        path: root.pinFile
+        printErrors: false                       // a missing file just means "use the defaults"
+        watchChanges: true                       // other screens' docks pick up changes too
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const list = JSON.parse(text())
+                if (Array.isArray(list)) root.pinned = list
+            } catch (e) { console.warn("dock: ignoring broken", root.pinFile) }
+        }
+        onLoadFailed: root.pinned = root.defaultPinned
+    }
+    function isPinned(entry) { return pinned.some(id => DesktopEntries.byId(id)?.id === entry.id) }
+    function setPinned(entry, on) {
+        const list = pinned.filter(id => DesktopEntries.byId(id)?.id !== entry.id)
+        if (on) list.push(entry.id)
+        pinned = list
+        pinStore.setText(JSON.stringify(list, null, 2) + "\n")
+    }
 
     anchors.bottom: true
     margins.bottom: 8
@@ -110,8 +136,12 @@ PanelWindow {
                         id: m
                         anchors.fill: parent
                         hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                         onClicked: (e) => {
+                            if (e.button === Qt.RightButton) {
+                                root.openMenu(app.modelData, app.wins, bg.x + row.x + app.x + app.width / 2)
+                                return
+                            }
                             if (e.button === Qt.MiddleButton || app.wins.length === 0) {
                                 app.modelData.execute()
                                 return
@@ -130,7 +160,7 @@ PanelWindow {
 
                     // name tooltip
                     PopupWindow {
-                        visible: m.containsMouse
+                        visible: m.containsMouse && !menu.visible
                         anchor.window: root
                         anchor.rect.x: bg.x + row.x + app.x + app.width / 2 - implicitWidth / 2
                         anchor.rect.y: -implicitHeight - 6
@@ -154,5 +184,79 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // ── right-click menu ─────────────────────────────────
+    property var menuApp: null
+    property var menuWins: []
+    property real menuX: 0
+    function openMenu(entry, wins, x) { menuWins = wins; menuX = x; menuApp = entry }
+    function closeMenu() { menuApp = null }
+    readonly property var menuItems: {
+        const e = menuApp
+        if (!e) return []
+        const items = [{ label: menuWins.length ? "New window" : "Open", act: "open" }]
+        items.push(isPinned(e) ? { label: "Unpin from dock", act: "unpin" } : { label: "Pin to dock", act: "pin" })
+        if (menuWins.length) items.push({ label: menuWins.length > 1 ? `Quit ${menuWins.length} windows` : "Quit", act: "quit" })
+        return items
+    }
+    function menuAction(act) {
+        const e = menuApp, wins = menuWins
+        closeMenu()
+        if (!e) return
+        if (act === "open") e.execute()
+        else if (act === "pin") setPinned(e, true)
+        else if (act === "unpin") setPinned(e, false)
+        else if (act === "quit") for (const w of wins) w.close()
+    }
+
+    PopupWindow {
+        id: menu
+        visible: root.menuApp !== null
+        anchor.window: root
+        anchor.rect.x: root.menuX - implicitWidth / 2
+        anchor.rect.y: -implicitHeight - 8
+        implicitWidth: 200
+        implicitHeight: menuCol.implicitHeight + 12
+        color: "transparent"
+        Rectangle {
+            anchors.fill: parent
+            radius: 12
+            color: Qt.rgba(0.12, 0.12, 0.12, 0.97)
+            border.color: Qt.rgba(1, 1, 1, 0.08)
+            Column {
+                id: menuCol
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                Text {
+                    width: parent.width
+                    leftPadding: 10; topPadding: 4; bottomPadding: 6
+                    text: root.menuApp?.name ?? ""
+                    elide: Text.ElideRight
+                    color: Qt.rgba(1, 1, 1, 0.55)
+                    font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+                }
+                Repeater {
+                    model: root.menuItems
+                    Rectangle {
+                        required property var modelData
+                        width: menuCol.width; height: 34; radius: 8
+                        color: im.containsMouse ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                        Text {
+                            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                            text: parent.modelData.label
+                            color: "white"
+                            font.family: Theme.font; font.pixelSize: 14
+                        }
+                        MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; onClicked: root.menuAction(parent.modelData.act) }
+                    }
+                }
+            }
+        }
+    }
+    // click anywhere else (or Esc) closes the menu
+    HyprlandFocusGrab {
+        windows: [menu]
+        active: menu.visible
+        onCleared: root.closeMenu()
     }
 }

@@ -7,7 +7,8 @@ A GNOME-style desktop for **Hyprland** (0.57+, Lua config), built with **Quicksh
   Do Not Disturb toggles, and screenshot, settings, lock and power (Suspend, Restart,
   Power Off, Log Out) buttons
 - **Dock** that is always visible, with pinned and running apps. Clicking the focused app
-  minimizes it.
+  minimizes it. Right-click an app to pin/unpin it, open a new window or quit it
+  (pins are saved in `~/.local/share/sharkshell/pinned.json`).
 - **Live video wallpaper** that pauses when a fullscreen app covers it
 - **Lock screen** with clock, password, weather and a music player (cover, play/pause, skip)
 - **SDDM login theme** in the same style
