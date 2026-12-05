@@ -59,10 +59,6 @@
           "command": "pavucontrol"
         },
         {
-          "label": "\udb83\ude09",
-          "command": "~/.config/hypr/scripts/wallpaper.sh pick"
-        },
-        {
           "label": "\udb80\udd04",
           "command": "grim -g \"$(slurp)\" - | swappy -f -"
         },
@@ -72,7 +68,7 @@
         },
         {
           "label": "\udb81\udc25",
-          "command": "~/.config/hypr/scripts/powermenu.sh"
+          "command": "qs -c sharkshell ipc call menu expand power"
         }
       ]
     }

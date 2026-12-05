@@ -1,0 +1,6 @@
+# makepkg build output
+/src/
+/pkg/
+/sharkshell/
+*.pkg.tar.*
+*.log

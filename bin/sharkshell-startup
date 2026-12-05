@@ -8,7 +8,7 @@
 # Dwindle splits the *focused* window, so before opening each terminal we
 # focus the exact window it should split. Windows are tracked by the PID of
 # the kitty we started (never by class), so existing terminals are ignored.
-# Usage: startup-terms.sh [workspace]   (default 1)
+# Usage: sharkshell-startup [workspace]   (default 1)
 
 WS=${1:-1}
 

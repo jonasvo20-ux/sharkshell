@@ -10,15 +10,18 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    // change this to use another video
-    readonly property string video: Quickshell.env("HOME") + "/Videos/Wallpapers/glow-sunset.mp4"
-    readonly property string still: Quickshell.env("HOME") + "/Videos/Wallpapers/glow-sunset-still.png"
+    // ~/.local/share/sharkshell/wallpaper.mp4 (live) + wallpaper.png (still, shown while
+    // the video loads). Override with SHARKSHELL_WALLPAPER / SHARKSHELL_WALLPAPER_STILL.
+    // Without either you get a plain dark background.
+    readonly property string dataDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/sharkshell"
+    readonly property string video: Quickshell.env("SHARKSHELL_WALLPAPER") || dataDir + "/wallpaper.mp4"
+    readonly property string still: Quickshell.env("SHARKSHELL_WALLPAPER_STILL") || dataDir + "/wallpaper.png"
 
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "quickshell-wallpaper"
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
-    color: "black"
+    color: "#16161e"
 
     readonly property bool covered: {
         const mon = Hyprland.monitorFor(root.screen)

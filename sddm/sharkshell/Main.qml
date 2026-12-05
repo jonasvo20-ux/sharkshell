@@ -1,17 +1,19 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Boot login (SDDM). Same look as the lock screen: mountain, clock,
-// greeting + password, weather for Duffel; session + power bottom right.
-// Source: ~/.config/sddm-theme/welcome-sir  ->  /usr/share/sddm/themes/welcome-sir
+// Boot login (SDDM). Same look as the sharkshell lock screen: wallpaper, clock,
+// greeting + password, weather (optional); session + power bottom right.
+// Installed to /usr/share/sddm/themes/sharkshell. Settings live in theme.conf.
 Rectangle {
     id: root
     width: 2560
     height: 1440
-    color: "black"
+    color: "#16161e"
 
     readonly property string font: "Adwaita Sans"
-    readonly property string user: userModel.lastUser || "jonas"
+    // last user, or the first user on the system
+    Repeater { id: users; model: userModel; Item { property string userName: model.name } }
+    readonly property string user: userModel.lastUser || (users.count > 0 ? users.itemAt(0).userName : "")
     property int sessionIndex: sessionModel.lastIndex
     property bool failed: false
     property bool busy: false
@@ -30,7 +32,7 @@ Rectangle {
     // ── background ───────────────────────────────────────
     Image {
         anchors.fill: parent
-        source: "background.png"
+        source: config.background || "background.png"
         fillMode: Image.PreserveAspectCrop
     }
     Rectangle {
@@ -126,6 +128,12 @@ Rectangle {
     // ── weather (bottom left) ────────────────────────────
     QtObject {
         id: weather
+        // theme.conf: weather=latitude,longitude,Place  (empty = no weather card)
+        readonly property var parts: String(config.weather || "").split(",")
+        readonly property bool enabled: parts.length >= 2 && !isNaN(parseFloat(parts[0])) && !isNaN(parseFloat(parts[1]))
+        readonly property real lat: enabled ? parseFloat(parts[0]) : 0
+        readonly property real lon: enabled ? parseFloat(parts[1]) : 0
+        readonly property string place: parts.length >= 3 ? parts.slice(2).join(",").trim() : ""
         property bool ready: false
         property int temp: 0
         property int high: 0
@@ -152,6 +160,7 @@ Rectangle {
             return "weather-overcast"
         }
         function fetch() {
+            if (!enabled) return
             const x = new XMLHttpRequest()
             x.onreadystatechange = function() {
                 if (x.readyState !== XMLHttpRequest.DONE || x.status !== 200) return
@@ -163,16 +172,16 @@ Rectangle {
                 weather.low = Math.round(d.daily.temperature_2m_min[0])
                 weather.ready = true
             }
-            x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=51.09&longitude=4.51"
+            x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + weather.lat + "&longitude=" + weather.lon
                    + "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min"
-                   + "&timezone=Europe%2FBrussels&forecast_days=1")
+                   + "&timezone=auto&forecast_days=1")
             x.send()
         }
     }
     // the network may come up a few seconds after the login screen: retry until it works
     Timer {
         interval: weather.ready ? 15 * 60 * 1000 : 5000
-        running: true; repeat: true; triggeredOnStart: true
+        running: weather.enabled; repeat: true; triggeredOnStart: true
         onTriggered: weather.fetch()
     }
 
@@ -196,7 +205,7 @@ Rectangle {
                         color: Qt.rgba(1, 1, 1, 0.7); font.family: root.font; font.pixelSize: 14
                     }
                 }
-                Text { text: weather.text + " · Duffel"; color: Qt.rgba(1, 1, 1, 0.85); font.family: root.font; font.pixelSize: 15; font.weight: Font.Medium }
+                Text { text: weather.place ? weather.text + " · " + weather.place : weather.text; color: Qt.rgba(1, 1, 1, 0.85); font.family: root.font; font.pixelSize: 15; font.weight: Font.Medium }
             }
         }
     }

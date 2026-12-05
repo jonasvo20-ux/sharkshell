@@ -1,53 +1,84 @@
 # sharkshell
-the complete build of my pc
 
-A GNOME-looking desktop on **Hyprland** (0.57, Lua config) with a **Quickshell** bar,
-dock, quick settings and lock screen, an **SDDM** login and a **GRUB** dual-boot menu
-(WinTux theme). Arch Linux, NVIDIA (RTX 4060), 2560×1440 @ 165 Hz.
+A GNOME-style desktop for **Hyprland** (0.57+, Lua config), built with **Quickshell**:
 
-## What's in here
+- **Top bar**: workspace dots, clock, tray, and a quick settings menu with
+  volume and mic sliders and output/input pickers, Wired / Night Light / Dark Style /
+  Do Not Disturb toggles, and screenshot, settings, lock and power (Suspend, Restart,
+  Power Off, Log Out) buttons
+- **Dock** that is always visible, with pinned and running apps. Clicking the focused app
+  minimizes it.
+- **Live video wallpaper** that pauses when a fullscreen app covers it
+- **Lock screen** with clock, password, weather and a music player (cover, play/pause, skip)
+- **SDDM login theme** in the same style
+- Startup layout of three tiled terminals: shell, fastfetch and btop
+- Optional: themed **GRUB** dual-boot menu (WinTux) as an example config
 
-| Folder | Goes to | What it is |
-|---|---|---|
-| `hypr/` | `~/.config/hypr/` | Hyprland config, keybinds, idle/lock, startup terminals |
-| `quickshell/` | `~/.config/quickshell/` | Top bar, dock, quick settings menu, video wallpaper |
-| `quickshell/lock/` | `~/.config/quickshell/lock/` | Lock screen (clock, weather, music player) |
-| `kitty/` | `~/.config/kitty/` | Terminal |
-| `rofi/` | `~/.config/rofi/` | App launcher (tap Super) |
-| `swaync/` | `~/.config/swaync/` | Notifications |
-| `btop/` | `~/.config/btop/` | System monitor |
-| `starship/starship.toml` | `~/.config/starship.toml` | Shell prompt |
-| `shell/bashrc.sh` | append to `~/.bashrc` | Starship, fastfetch, "welcome sir" banner |
-| `sddm/welcome-sir/` | `/usr/share/sddm/themes/welcome-sir/` | Login screen theme |
-| `sddm/10-welcome-sir.conf` | `/etc/sddm.conf.d/` | Selects the login theme |
-| `grub/grub.cfg` | `/boot/grub/grub.cfg` | Boot menu: Arch, Windows, firmware, shut down |
-| `grub/wintux/theme.txt` | `/boot/grub/themes/wintux/` | WinTux theme config (with the key hint) |
+## Install (Arch)
 
-## Packages
-
-```
-hyprland quickshell kitty rofi swaync hypridle hyprlock hyprpolkitagent hyprsunset
-starship fastfetch figlet btop cava playerctl grim slurp swappy cliphist wl-clipboard
-pavucontrol network-manager-applet nautilus sddm grub
-ttf-jetbrains-mono-nerd adwaita-fonts papirus-icon-theme
+```sh
+git clone https://github.com/jonasvo20-ux/sharkshell.git
+cd sharkshell
+makepkg -si
+sharkshell-setup        # copies the default configs into ~/.config (backs up what's there)
 ```
 
-## Things to know
+Then log in to Hyprland. All dependencies are in the official repositories.
 
-- **Wallpaper is not in the repo.** The bar, lock screen and login expect
-  `~/Videos/Wallpapers/glow-sunset.mp4` (live wallpaper) and
-  `~/Videos/Wallpapers/glow-sunset-still.png` (still frame). The SDDM theme also needs
-  that still copied to `sddm/welcome-sir/background.png`.
-- **Weather** (lock screen and login) is for Duffel, via Open-Meteo (free, no key).
-  Change `lat`/`lon` in `quickshell/lock/Weather.qml` and the URL in `sddm/welcome-sir/Main.qml`.
-- **GRUB:** `grub.cfg` is hand-written. Don't run `grub-mkconfig`: it would add a
-  broken Arch entry, because Arch boots from a UKI (`/EFI/Linux/arch-linux.efi`).
-  The filesystem UUIDs in it (`A517-428E` Arch ESP, `A071-1F8A` Windows ESP) are for this PC.
-  Keys: **Up/Down + Enter**, **W** Windows, **L** Linux, **F** firmware. No timeout.
-- **WinTux theme** images and fonts come from
-  [wintux-dualboot-grub-theme-updated](https://github.com/Harshil-Anuwadia/wintux-dualboot-grub-theme-updated)
-  (artwork by ABOhiccups, design by AlexanderKh). Built for 2560×1440 at scale 2 with
-  its `build.sh`; only `theme.txt` is kept here.
-- **Minimize:** Hyprland ignores the title-bar "–" button. Use **Super + H** or click
-  the focused app in the dock; click it again to bring it back.
-- **Keybinds:** **Super + /** shows the cheat sheet.
+### What goes where
+
+| Installed to | What |
+|---|---|
+| `/etc/xdg/quickshell/sharkshell/` | bar, dock, quick settings, wallpaper (`qs -c sharkshell`) |
+| `/etc/xdg/quickshell/sharkshell-lock/` | lock screen (`qs -c sharkshell-lock`) |
+| `/usr/bin/sharkshell-*` | `setup`, `lock`, `startup` (terminal layout), `keybinds` (cheat sheet) |
+| `/usr/share/sharkshell/` | default configs for hypr, kitty, rofi, swaync, btop, starship, bash |
+| `/usr/share/sddm/themes/sharkshell/` | login theme |
+| `/usr/share/doc/sharkshell/examples/` | SDDM activation snippet, GRUB dual-boot example |
+
+To change the shell itself, copy `/etc/xdg/quickshell/sharkshell` to
+`~/.config/quickshell/sharkshell` and edit it there. Your copy takes priority.
+
+## Configuration
+
+Set these at the top of `~/.config/hypr/hyprland.lua` (examples are in the file):
+
+| Setting | What it does |
+|---|---|
+| `SHARKSHELL_WEATHER="lat,lon,Place"` | Weather card on the lock screen. When it's unset, there's no card and no network request. |
+| `~/.local/share/sharkshell/wallpaper.mp4` | Live wallpaper |
+| `~/.local/share/sharkshell/wallpaper.png` | Still frame shown while the video loads, also used by the lock screen |
+| `SHARKSHELL_WALLPAPER` / `SHARKSHELL_WALLPAPER_STILL` | Use files somewhere else instead |
+
+Other notes:
+- **NVIDIA:** uncomment the NVIDIA lines in `hyprland.lua`.
+- **Monitors:** every screen runs at its preferred mode. Pin one with `hl.monitor` (example in the file).
+
+**Login screen (SDDM):** copy `/usr/share/doc/sharkshell/examples/sddm/10-sharkshell.conf` to `/etc/sddm.conf.d/`.
+Optionally put a `background.png` and a `weather=lat,lon,Place` line in
+`/usr/share/sddm/themes/sharkshell/theme.conf`.
+
+**GRUB dual boot:** see `examples/grub/grub.cfg`. Replace the two UUID placeholders, build
+the WinTux theme from [its repo](https://github.com/Harshil-Anuwadia/wintux-dualboot-grub-theme-updated)
+and use the `theme.txt` here. The config is hand-written because Arch boots from a UKI, so don't
+run `grub-mkconfig` on it. Keys: **Up/Down + Enter**, **W** Windows, **L** Linux, **F** firmware.
+
+## Keys
+
+**Super + /** shows the full cheat sheet. The basics:
+
+| Key | What it does |
+|---|---|
+| tap **Super** | App launcher |
+| **Super + Enter** | Terminal |
+| **Super + Q** | Close window |
+| **Super + H** | Minimize. Click the app in the dock to bring it back. |
+| **Super + L** | Lock |
+| **Super + Esc** | Power menu |
+
+Hyprland ignores the "–" minimize button in title bars, so use **Super + H** instead.
+
+## Licence
+
+MIT. See `LICENSE`. The bundled Adwaita icons (CC-BY-SA-3.0 or LGPL-3.0) and the WinTux
+`theme.txt` (MIT, Harshil Anuwadia) keep their own licences. See `THIRD-PARTY.md`.

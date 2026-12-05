@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 
-// Lock screen. Runs as its own process (`qs -p ~/.config/quickshell/lock`) so reloading or
+// Lock screen. Runs as its own process (`qs -c sharkshell-lock`) so reloading or
 // crashing the bar never touches it; the process exits after unlocking.
 // LOCK_PREVIEW=1 shows it as a normal overlay instead of locking (for testing).
 ShellRoot {

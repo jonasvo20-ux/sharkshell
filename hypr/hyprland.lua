@@ -4,40 +4,47 @@
 -- ╰──────────────────────────────────────────────────────────╯
 
 local c = require("colors")
-local scripts = os.getenv("HOME") .. "/.config/hypr/scripts/"
+-- helper scripts are installed as commands: sharkshell-lock, sharkshell-startup, sharkshell-keybinds
 
 ---- MONITOR -------------------------------------------------
--- 1440p @ 165 Hz
-hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
-hl.monitor({ output = "",     mode = "preferred",     position = "auto", scale = "auto" })
+-- Every screen at its preferred mode. Pin a specific one like this (see `hyprctl monitors`):
+-- hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 ---- PROGRAMS ------------------------------------------------
 local terminal    = "kitty"
-local fileManager = "nautilus"
-local browser     = os.getenv("HOME") .. "/Downloads/zen.linux-x86_64/zen/zen"
+local fileManager = "xdg-open \"$HOME\""                                 -- default file manager
+local browser     = "gtk-launch \"$(xdg-settings get default-web-browser)\""   -- default browser
 local menu        = "pkill -x rofi || rofi -show drun"
 
----- ENVIRONMENT (NVIDIA + Wayland) --------------------------
+---- ENVIRONMENT ---------------------------------------------
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("NVD_BACKEND", "direct")
+-- NVIDIA only: uncomment on NVIDIA cards (these break video/OpenGL on AMD and Intel)
+-- hl.env("LIBVA_DRIVER_NAME", "nvidia")
+-- hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+-- hl.env("NVD_BACKEND", "direct")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")   -- Discord / VS Code native Wayland
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+-- Weather on the lock screen: "latitude,longitude,Place name" (card is hidden when unset)
+-- hl.env("SHARKSHELL_WEATHER", "50.85,4.35,Brussels")
+-- Wallpaper: put wallpaper.mp4 (live) and/or wallpaper.png (still, also used by the
+-- lock screen) in ~/.local/share/sharkshell/, or point these at your own files:
+-- hl.env("SHARKSHELL_WALLPAPER", "/path/to/video.mp4")
+-- hl.env("SHARKSHELL_WALLPAPER_STILL", "/path/to/image.png")
 
 ---- AUTOSTART -----------------------------------------------
 hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("qs")                      -- Quickshell: live wallpaper + bar (~/.config/quickshell)
+    hl.exec_cmd("qs -c sharkshell")        -- Quickshell: wallpaper, bar, dock, quick settings
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("wl-paste --type text  --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd(scripts .. "startup-terms.sh")   -- shell + fastfetch + music on workspace 1
+    hl.exec_cmd("sharkshell-startup")      -- shell + fastfetch + btop on workspace 1
 end)
 
 ---- LOOK & FEEL ---------------------------------------------
@@ -156,12 +163,12 @@ hl.bind(mod .. " + T",           hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + P",           hl.dsp.window.pseudo())
 hl.bind(mod .. " + J",           hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + L",           exec("loginctl lock-session"))
-hl.bind(mod .. " + Escape",      exec("qs ipc call menu expand power"))
+hl.bind(mod .. " + Escape",      exec("qs -c sharkshell ipc call menu expand power"))
 hl.bind(mod .. " + N",           exec("swaync-client -t -sw"))
 hl.bind(mod .. " + V",           exec("cliphist list | rofi -dmenu -p ' clipboard' | cliphist decode | wl-copy"))
 hl.bind(mod .. " + M",           exec("kitty --class music-viz -o font_size=9 cava"))
 hl.bind(mod .. " + SHIFT + C",   exec("hyprpicker -a"))
-hl.bind(mod .. " + slash",       exec(scripts .. "keybinds.sh"))
+hl.bind(mod .. " + slash",       exec("sharkshell-keybinds"))
 hl.bind(mod .. " + SHIFT + R",   hl.dsp.reload_config())
 hl.bind(mod .. " + SHIFT + Escape", hl.dsp.exit())
 

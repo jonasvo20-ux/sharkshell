@@ -20,7 +20,9 @@ Item {
     Image {
         id: bg
         anchors.fill: parent
-        source: "file://" + Quickshell.env("HOME") + "/Videos/Wallpapers/glow-sunset-still.png"
+        // same still as the desktop wallpaper (see Wallpaper.qml in the sharkshell config)
+        source: "file://" + (Quickshell.env("SHARKSHELL_WALLPAPER_STILL")
+                || (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/sharkshell/wallpaper.png")
         fillMode: Image.PreserveAspectCrop
         asynchronous: false
     }
@@ -141,7 +143,7 @@ Item {
                         color: Qt.rgba(1, 1, 1, 0.7); font.family: root.font; font.pixelSize: 14
                     }
                 }
-                Text { text: Weather.text + " · " + Weather.place; color: Qt.rgba(1, 1, 1, 0.85); font.family: root.font; font.pixelSize: 15; font.weight: Font.Medium }
+                Text { text: Weather.place ? Weather.text + " · " + Weather.place : Weather.text; color: Qt.rgba(1, 1, 1, 0.85); font.family: root.font; font.pixelSize: 15; font.weight: Font.Medium }
             }
         }
     }

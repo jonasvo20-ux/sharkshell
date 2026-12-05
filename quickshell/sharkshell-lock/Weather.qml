@@ -2,12 +2,16 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Current weather for Duffel (BE) from Open-Meteo (free, no API key).
+// Current weather from Open-Meteo (free, no API key).
+// Set SHARKSHELL_WEATHER="latitude,longitude,Place" (e.g. "50.85,4.35,Brussels");
+// when it is unset no request is made and the weather card stays hidden.
 Singleton {
     id: w
-    readonly property string place: "Duffel"
-    readonly property real lat: 51.09
-    readonly property real lon: 4.51
+    readonly property var parts: (Quickshell.env("SHARKSHELL_WEATHER") || "").split(",")
+    readonly property bool enabled: parts.length >= 2 && !isNaN(parseFloat(parts[0])) && !isNaN(parseFloat(parts[1]))
+    readonly property real lat: enabled ? parseFloat(parts[0]) : 0
+    readonly property real lon: enabled ? parseFloat(parts[1]) : 0
+    readonly property string place: parts.length >= 3 ? parts.slice(2).join(",").trim() : ""
 
     property bool ready: false
     property int temp: 0
@@ -40,6 +44,7 @@ Singleton {
     }
 
     function fetch() {
+        if (!enabled) return
         const x = new XMLHttpRequest()
         x.onreadystatechange = () => {
             if (x.readyState !== XMLHttpRequest.DONE || x.status !== 200) return
@@ -54,7 +59,7 @@ Singleton {
         }
         x.open("GET", `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
                + "&current=temperature_2m,apparent_temperature,weather_code,is_day"
-               + "&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBrussels&forecast_days=1")
+               + "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1")
         x.send()
     }
 

@@ -57,7 +57,7 @@ PanelWindow {
         }
     }
 
-    // `qs ipc call menu toggle` opens/closes the status menu (also handy for keybinds)
+    // `qs -c sharkshell ipc call menu toggle` opens/closes the status menu (also handy for keybinds)
     IpcHandler {
         target: "menu"
         function toggle(): void { menu.visible = !menu.visible }
