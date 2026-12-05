@@ -11,6 +11,10 @@ ShellRoot {
     id: shell
     readonly property bool preview: Quickshell.env("LOCK_PREVIEW") === "1"
 
+    // Never hot-reload a lock screen: editing this file while locked would destroy the lock
+    // and create a new one (locking the screen again, or leaving a dead lock behind).
+    Component.onCompleted: Quickshell.watchFiles = false
+
     QtObject {
         id: authState
         property bool busy: false
@@ -37,7 +41,9 @@ ShellRoot {
 
     function unlock() {
         if (preview) { console.log("LOCK unlocked (preview)"); Qt.quit(); return }
+        console.log("LOCK unlocked")
         lock.locked = false
+        quitTimer.start()   // exit after unlocking (onLockedChanged doesn't fire here)
     }
 
     WlSessionLock {

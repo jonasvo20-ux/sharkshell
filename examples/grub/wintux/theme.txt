@@ -19,7 +19,7 @@ terminal-border: "0"
   font = "Cousine Regular 36"
 }
 + label {
-  text = "Up/Down  choose      Enter  start      W  Windows      L  Linux      F  firmware"
+  text = "Up/Down  choose      Enter  start      W  Windows      L  Linux      T  LTS      F  firmware"
   top = 10
   left = 10
   width = 100%-20
