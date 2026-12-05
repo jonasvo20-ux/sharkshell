@@ -1,0 +1,40 @@
+# Starship · quiet Tokyo Night prompt
+#   ~/smpp  main !2  node 26.13.1
+#   ❯
+add_newline = true
+format = "$directory$git_branch$git_status$nodejs$python$cmd_duration\n$character"
+
+[directory]
+style = "bold #7aa2f7"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " ro"
+
+[git_branch]
+symbol = ""
+style = "#bb9af7"
+format = "[$branch]($style) "
+
+[git_status]
+style = "#e0af68"
+format = "([$all_status$ahead_behind]($style) )"
+
+[nodejs]
+style = "#565f89"
+format = "[node $version]($style) "
+version_format = "${raw}"
+
+[python]
+style = "#565f89"
+format = "[py $version( \\($virtualenv\\))]($style) "
+version_format = "${raw}"
+
+[cmd_duration]
+min_time = 2000
+style = "#565f89"
+format = "[took $duration]($style) "
+
+[character]
+success_symbol = "[❯](#7aa2f7)"
+error_symbol = "[❯](#f7768e)"
