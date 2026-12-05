@@ -7,29 +7,34 @@ local c = require("colors")
 -- helper scripts are installed as commands: sharkshell-lock, sharkshell-startup, sharkshell-keybinds
 
 ---- MONITOR -------------------------------------------------
--- Every screen at its preferred mode. Pin a specific one like this (see `hyprctl monitors`):
+-- Every screen at its highest refresh rate ("preferred" is often only 60 Hz).
+-- Pin a specific one like this (see `hyprctl monitors`):
 -- hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1 })
 
 ---- PROGRAMS ------------------------------------------------
 local terminal    = "kitty"
-local fileManager = "xdg-open \"$HOME\""                                 -- default file manager
+local fileManager = "nautilus"
 local browser     = "gtk-launch \"$(xdg-settings get default-web-browser)\""   -- default browser
 local menu        = "pkill -x rofi || rofi -show drun"
 
 ---- ENVIRONMENT ---------------------------------------------
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
--- NVIDIA only: uncomment on NVIDIA cards (these break video/OpenGL on AMD and Intel)
--- hl.env("LIBVA_DRIVER_NAME", "nvidia")
--- hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
--- hl.env("NVD_BACKEND", "direct")
+-- NVIDIA: only when the NVIDIA driver is loaded (these break video/OpenGL on AMD and Intel)
+local nvidia = io.open("/proc/driver/nvidia/version", "r")
+if nvidia then
+    nvidia:close()
+    hl.env("LIBVA_DRIVER_NAME", "nvidia")
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+    hl.env("NVD_BACKEND", "direct")
+end
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")   -- Discord / VS Code native Wayland
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
--- Weather on the lock screen: "latitude,longitude,Place name" (card is hidden when unset)
--- hl.env("SHARKSHELL_WEATHER", "50.85,4.35,Brussels")
+-- Weather on the lock screen: "latitude,longitude,Place name" (remove the line to hide it)
+hl.env("SHARKSHELL_WEATHER", "51.09,4.51,Duffel")
 -- Wallpaper: put wallpaper.mp4 (live) and/or wallpaper.png (still, also used by the
 -- lock screen) in ~/.local/share/sharkshell/, or point these at your own files:
 -- hl.env("SHARKSHELL_WALLPAPER", "/path/to/video.mp4")

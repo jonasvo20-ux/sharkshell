@@ -13,7 +13,7 @@ depends=(
     'hyprland>=0.57' 'quickshell' 'qt6-multimedia' 'qt6-svg'
     'hypridle' 'hyprlock' 'hyprsunset' 'hyprpicker' 'hyprpolkitagent'
     # apps the config launches
-    'kitty' 'rofi' 'swaync' 'pavucontrol' 'cava' 'btop' 'fastfetch' 'figlet' 'starship'
+    'kitty' 'nautilus' 'rofi' 'swaync' 'pavucontrol' 'cava' 'btop' 'fastfetch' 'figlet' 'starship'
     # audio, media, network
     'wireplumber' 'playerctl' 'networkmanager' 'network-manager-applet'
     # screenshots + clipboard

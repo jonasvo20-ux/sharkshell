@@ -45,17 +45,17 @@ Set these at the top of `~/.config/hypr/hyprland.lua` (examples are in the file)
 
 | Setting | What it does |
 |---|---|
-| `SHARKSHELL_WEATHER="lat,lon,Place"` | Weather card on the lock screen. When it's unset, there's no card and no network request. |
+| `SHARKSHELL_WEATHER="lat,lon,Place"` | Weather card on the lock screen (Duffel by default). Remove the line to hide the card. |
 | `~/.local/share/sharkshell/wallpaper.mp4` | Live wallpaper |
 | `~/.local/share/sharkshell/wallpaper.png` | Still frame shown while the video loads, also used by the lock screen |
 | `SHARKSHELL_WALLPAPER` / `SHARKSHELL_WALLPAPER_STILL` | Use files somewhere else instead |
 
 Other notes:
-- **NVIDIA:** uncomment the NVIDIA lines in `hyprland.lua`.
-- **Monitors:** every screen runs at its preferred mode. Pin one with `hl.monitor` (example in the file).
+- **NVIDIA:** the NVIDIA settings switch on by themselves when the NVIDIA driver is loaded.
+- **Monitors:** every screen runs at its highest refresh rate, scale 1. Pin one with `hl.monitor` (example in the file).
 
 **Login screen (SDDM):** copy `/usr/share/doc/sharkshell/examples/sddm/10-sharkshell.conf` to `/etc/sddm.conf.d/`.
-Optionally put a `background.png` and a `weather=lat,lon,Place` line in
+Optionally put a `background.png` there and change the `weather=` line (Duffel by default) in
 `/usr/share/sddm/themes/sharkshell/theme.conf`.
 
 **GRUB dual boot:** see `examples/grub/grub.cfg`. Replace the two UUID placeholders, build
