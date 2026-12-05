@@ -61,7 +61,8 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "lock-preview"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            // never take the keyboard in preview: it is for looking only (test unlocks via IPC)
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             LockScreen { auth: authState }
         }
     }

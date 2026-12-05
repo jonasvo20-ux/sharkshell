@@ -17,6 +17,7 @@ Item {
     readonly property MprisPlayer player: players.find(p => p.isPlaying) ?? players[0] ?? null
 
     // ── background ───────────────────────────────────────
+    Rectangle { anchors.fill: parent; color: "#16161e" }   // shown when there is no wallpaper.png
     Image {
         id: bg
         anchors.fill: parent
