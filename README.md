@@ -62,7 +62,7 @@ Optionally put a `background.png` there and change the `weather=` line (Duffel b
 **GRUB dual boot:** see `examples/grub/grub.cfg`. Replace the two UUID placeholders, build
 the WinTux theme from [its repo](https://github.com/Harshil-Anuwadia/wintux-dualboot-grub-theme-updated)
 and use the `theme.txt` here. The config is hand-written because Arch boots from a UKI, so don't
-run `grub-mkconfig` on it. Keys: **Up/Down + Enter**, **W** Windows, **L** Linux, **T** Linux LTS (backup kernel, needs `linux-lts`), **F** firmware.
+run `grub-mkconfig` on it. Keys: **Up/Down + Enter**, **W** Windows, **L** Linux, **T** Linux LTS (backup kernel, needs `linux-lts`), **F** firmware. keep in mind that this is made for dualboots where you have to storage devices in your pc if you dont have these you will have to make changes i am working on releasing a version that works when you just have one ssd and dualboot.
 
 ## Keys
 
